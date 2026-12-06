@@ -1,0 +1,38 @@
+﻿@model DSW1_InventarioMecanica_MVC.Models.RepuestoListado
+
+@{
+    ViewData["Title"] = "Eliminar Repuesto";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">Confirmar Eliminación</h4>
+            </div>
+            <div class="card-body">
+                <p class="fw-bold text-danger">¿Está seguro de eliminar este repuesto del catálogo activo?</p>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Código</dt>
+                    <dd class="col-sm-8">@Model.codigo_repuesto</dd>
+
+                    <dt class="col-sm-4">Repuesto</dt>
+                    <dd class="col-sm-8">@Model.nombre (@Model.marca)</dd>
+
+                    <dt class="col-sm-4">Categoría</dt>
+                    <dd class="col-sm-8">@Model.nombre_categoria</dd>
+
+                    <dt class="col-sm-4">Stock Actual</dt>
+                    <dd class="col-sm-8">@Model.stock_actual</dd>
+                </dl>
+            </div>
+            <div class="card-footer">
+                <form asp-action="Delete" method="post" class="d-flex justify-content-between">
+                    <input type="hidden" asp-for="id_repuesto" />
+                    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-danger">Sí, Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

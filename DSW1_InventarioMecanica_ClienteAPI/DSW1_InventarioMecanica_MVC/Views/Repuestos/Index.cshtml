@@ -1,0 +1,95 @@
+﻿@model IEnumerable<DSW1_InventarioMecanica_MVC.Models.RepuestoListado>
+
+@{
+    ViewData["Title"] = "Mantenimiento de Repuestos";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Catálogo de Repuestos</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Nuevo Repuesto</a>
+</div>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Mensaje"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-light">
+        <div class="row">
+            <div class="col-md-5">
+                <input type="text" id="txtBuscarRepuesto" class="form-control" placeholder="Filtrar por código, nombre, marca o categoría..." />
+            </div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered align-middle mb-0" id="tablaRepuestos">
+            <thead class="table-dark">
+                <tr>
+                    <th>@Html.DisplayNameFor(model => model.codigo_repuesto)</th>
+                    <th>@Html.DisplayNameFor(model => model.nombre)</th>
+                    <th>@Html.DisplayNameFor(model => model.marca)</th>
+                    <th>@Html.DisplayNameFor(model => model.nombre_categoria)</th>
+                    <th>@Html.DisplayNameFor(model => model.razon_social)</th>
+                    <th class="text-end">@Html.DisplayNameFor(model => model.precio_unitario)</th>
+                    <th class="text-center">@Html.DisplayNameFor(model => model.stock_actual)</th>
+                    <th class="text-center">@Html.DisplayNameFor(model => model.stock_minimo)</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@item.codigo_repuesto</td>
+                        <td>@item.nombre</td>
+                        <td>@item.marca</td>
+                        <td>@item.nombre_categoria</td>
+                        <td>@item.razon_social</td>
+                        <td class="text-end">S/ @item.precio_unitario.ToString("N2")</td>
+                        <td class="text-center">
+                            @if (item.stock_actual <= item.stock_minimo)
+                            {
+                                <span class="badge bg-danger">@item.stock_actual</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">@item.stock_actual</span>
+                            }
+                        </td>
+                        <td class="text-center">@item.stock_minimo</td>
+                        <td class="text-center text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@item.id_repuesto" class="btn btn-warning btn-sm">Editar</a>
+                            <a asp-action="Details" asp-route-id="@item.id_repuesto" class="btn btn-info btn-sm text-white">Detalle</a>
+                            <a asp-action="Delete" asp-route-id="@item.id_repuesto" class="btn btn-danger btn-sm">Eliminar</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $("#txtBuscarRepuesto").on("keyup", function () {
+                var valor = $(this).val().toLowerCase();
+                $("#tablaRepuestos tbody tr").filter(function () {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(valor) > -1);
+                });
+            });
+        });
+    </script>
+}

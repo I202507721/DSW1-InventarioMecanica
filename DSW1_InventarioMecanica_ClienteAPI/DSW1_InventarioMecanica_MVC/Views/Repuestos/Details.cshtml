@@ -1,0 +1,46 @@
+﻿@model DSW1_InventarioMecanica_MVC.Models.RepuestoListado
+
+@{
+    ViewData["Title"] = "Detalle de Repuesto";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">Detalle del Repuesto</h4>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Código</dt>
+                    <dd class="col-sm-8 fw-bold">@Model.codigo_repuesto</dd>
+
+                    <dt class="col-sm-4">Nombre</dt>
+                    <dd class="col-sm-8">@Model.nombre</dd>
+
+                    <dt class="col-sm-4">Marca</dt>
+                    <dd class="col-sm-8">@Model.marca</dd>
+
+                    <dt class="col-sm-4">Categoría</dt>
+                    <dd class="col-sm-8">@Model.nombre_categoria</dd>
+
+                    <dt class="col-sm-4">Proveedor</dt>
+                    <dd class="col-sm-8">@Model.razon_social</dd>
+
+                    <dt class="col-sm-4">Precio Unitario</dt>
+                    <dd class="col-sm-8">S/ @Model.precio_unitario.ToString("N2")</dd>
+
+                    <dt class="col-sm-4">Stock Actual</dt>
+                    <dd class="col-sm-8">@Model.stock_actual unidades</dd>
+
+                    <dt class="col-sm-4">Stock Mínimo</dt>
+                    <dd class="col-sm-8">@Model.stock_minimo unidades</dd>
+                </dl>
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-secondary">Volver</a>
+                <a asp-action="Edit" asp-route-id="@Model.id_repuesto" class="btn btn-warning">Editar</a>
+            </div>
+        </div>
+    </div>
+</div>
