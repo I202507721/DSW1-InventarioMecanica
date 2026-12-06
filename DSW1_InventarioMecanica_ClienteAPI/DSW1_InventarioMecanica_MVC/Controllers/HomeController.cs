@@ -1,6 +1,7 @@
-using System.Diagnostics;
 using DSW1_InventarioMecanica_MVC.Models;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using System.Diagnostics;
 
 namespace DSW1_InventarioMecanica_MVC.Controllers
 {
@@ -15,6 +16,14 @@ namespace DSW1_InventarioMecanica_MVC.Controllers
 
         public IActionResult Index()
         {
+            string? sesionJson = HttpContext.Session.GetString("UsuarioSesion");
+            if (string.IsNullOrEmpty(sesionJson))
+            {
+                return RedirectToAction("Login", "Auth");
+            }
+
+            UsuarioSesion usuario = JsonConvert.DeserializeObject<UsuarioSesion>(sesionJson)!;
+            ViewBag.Usuario = usuario;
             return View();
         }
 

@@ -1,0 +1,53 @@
+﻿@model DSW1_InventarioMecanica_MVC.Models.LoginRequest
+
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white text-center">
+                <h4 class="mb-0">Sistema de Inventario - Mecánica</h4>
+                <small>Control de Repuestos y Despachos</small>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Login" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="usuario" class="form-label fw-bold">Usuario</label>
+                        <input asp-for="usuario" class="form-control" placeholder="Ingrese su usuario" />
+                        <span asp-validation-for="usuario" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="clave" class="form-label fw-bold">Contraseña</label>
+                        <input asp-for="clave" type="password" class="form-control" placeholder="Ingrese su contraseña" />
+                        <span asp-validation-for="clave" class="text-danger"></span>
+                    </div>
+
+                    @if (ViewBag.Mensaje != null)
+                    {
+                        <div class="alert alert-danger py-2">
+                            @ViewBag.Mensaje
+                        </div>
+                    }
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary">Ingresar al Sistema</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-muted text-center small">
+                <div><strong>Admin:</strong> admin / 1234 &nbsp;|&nbsp; <strong>Almacén:</strong> almacen / 1234</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

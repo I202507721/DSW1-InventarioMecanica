@@ -1,8 +1,58 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using DSW1_InventarioMecanica_MVC.Models
+@{
+    ViewData["Title"] = "Panel Principal";
+    UsuarioSesion usuario = ViewBag.Usuario;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-4 mb-4 bg-light rounded-3 border">
+    <h2 class="fw-bold">Bienvenido, @usuario.nombre_completo</h2>
+    <p class="mb-0 text-muted">Perfil activo: <span class="badge bg-primary">@usuario.nombre_rol</span></p>
+</div>
+
+<div class="row g-4">
+    @if (usuario.nombre_rol == "Administrador")
+    {
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Repuestos</h5>
+                    <p class="card-text text-muted">Mantenimiento completo de catálogo, precios y stock mínimo.</p>
+                    <a asp-controller="Repuestos" asp-action="Index" class="btn btn-dark btn-sm">Ir a Mantenimiento</a>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Despacho de Taller</h5>
+                <p class="card-text text-muted">Registro de salida de repuestos por placa y actualización de stock.</p>
+                <a asp-controller="Despachos" asp-action="Registrar" class="btn btn-success btn-sm">Nuevo Despacho</a>
+            </div>
+        </div>
+    </div>
+
+    @if (usuario.nombre_rol == "Administrador")
+    {
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Órdenes de Despacho</h5>
+                    <p class="card-text text-muted">Consulta histórica filtrada por placa y rango de fechas.</p>
+                    <a asp-controller="Reportes" asp-action="OrdenesDespacho" class="btn btn-primary btn-sm">Ver Órdenes</a>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Stock Crítico</h5>
+                <p class="card-text text-muted">Reporte de repuestos con existencias iguales o menores al mínimo.</p>
+                <a asp-controller="Reportes" asp-action="StockCritico" class="btn btn-danger btn-sm">Ver Alertas</a>
+            </div>
+        </div>
+    </div>
 </div>
