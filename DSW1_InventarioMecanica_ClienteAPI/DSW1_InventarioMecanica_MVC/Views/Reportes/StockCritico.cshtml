@@ -1,0 +1,104 @@
+﻿@model IEnumerable<DSW1_InventarioMecanica_MVC.Models.StockCriticoListado>
+
+@{
+    ViewData["Title"] = "Reporte de Stock Crítico";
+    int pageActual = ViewBag.Page;
+    int totalPaginas = ViewBag.TotalPaginas;
+    int totalRegistros = ViewBag.TotalRegistros;
+    int idCategoria = ViewBag.IdCategoria;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Alerta de Stock Crítico</h2>
+    <span class="badge bg-danger fs-6">@totalRegistros repuestos por reponer</span>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-dark text-white">
+        <h6 class="mb-0">Filtrar por Categoría</h6>
+    </div>
+    <div class="card-body">
+        <form asp-action="StockCritico" method="get" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label for="idCategoria" class="form-label fw-bold">Categoría de Repuesto</label>
+                <select name="idCategoria" id="idCategoria" asp-items="ViewBag.Categorias" class="form-select">
+                    <option value="0">-- Todas las categorías --</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                <a asp-action="StockCritico" class="btn btn-outline-secondary w-100">Restablecer</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>@Html.DisplayNameFor(m => m.codigo_repuesto)</th>
+                    <th>@Html.DisplayNameFor(m => m.nombre)</th>
+                    <th>@Html.DisplayNameFor(m => m.marca)</th>
+                    <th>@Html.DisplayNameFor(m => m.nombre_categoria)</th>
+                    <th>@Html.DisplayNameFor(m => m.razon_social)</th>
+                    <th class="text-end">@Html.DisplayNameFor(m => m.precio_unitario)</th>
+                    <th class="text-center">@Html.DisplayNameFor(m => m.stock_actual)</th>
+                    <th class="text-center">@Html.DisplayNameFor(m => m.stock_minimo)</th>
+                    <th class="text-center">@Html.DisplayNameFor(m => m.faltante)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-success py-4 fw-bold">Todos los repuestos superan el stock mínimo configurado.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@item.codigo_repuesto</td>
+                            <td>@item.nombre</td>
+                            <td>@item.marca</td>
+                            <td>@item.nombre_categoria</td>
+                            <td>@item.razon_social</td>
+                            <td class="text-end">S/ @item.precio_unitario.ToString("N2")</td>
+                            <td class="text-center"><span class="badge bg-danger">@item.stock_actual</span></td>
+                            <td class="text-center">@item.stock_minimo</td>
+                            <td class="text-center fw-bold text-danger">@item.faltante unid.</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-light d-flex justify-content-between align-items-center">
+        <span class="text-muted small">Mostrando página @pageActual de @totalPaginas (@totalRegistros registros en total)</span>
+        <nav>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(pageActual <= 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="StockCritico"
+                       asp-route-page="@(pageActual - 1)"
+                       asp-route-idCategoria="@idCategoria">Anterior</a>
+                </li>
+                @for (int i = 1; i <= totalPaginas; i++)
+                {
+                    <li class="page-item @(i == pageActual ? "active" : "")">
+                        <a class="page-link" asp-action="StockCritico"
+                           asp-route-page="@i"
+                           asp-route-idCategoria="@idCategoria">@i</a>
+                    </li>
+                }
+                <li class="page-item @(pageActual >= totalPaginas ? "disabled" : "")">
+                    <a class="page-link" asp-action="StockCritico"
+                       asp-route-page="@(pageActual + 1)"
+                       asp-route-idCategoria="@idCategoria">Siguiente</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>

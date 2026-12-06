@@ -1,0 +1,197 @@
+﻿@model IEnumerable<DSW1_InventarioMecanica_MVC.Models.OrdenDespachoListado>
+
+@{
+    ViewData["Title"] = "Reporte de Órdenes de Despacho";
+    int pageActual = ViewBag.Page;
+    int totalPaginas = ViewBag.TotalPaginas;
+    int totalRegistros = ViewBag.TotalRegistros;
+    decimal totalMonto = ViewBag.TotalMonto;
+    string placa = ViewBag.Placa;
+    string fechaInicio = ViewBag.FechaInicio;
+    string fechaFin = ViewBag.FechaFin;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Reporte de Órdenes de Despacho</h2>
+    <span class="badge bg-primary fs-6">Total Filtrado: S/ @totalMonto.ToString("N2")</span>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-dark text-white">
+        <h6 class="mb-0">Filtros de Búsqueda</h6>
+    </div>
+    <div class="card-body">
+        <form asp-action="OrdenesDespacho" method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="placa" class="form-label fw-bold">Placa Vehículo</label>
+                <input type="text" name="placa" id="placa" value="@placa" class="form-control text-uppercase" placeholder="Ej: ABC-123" />
+            </div>
+            <div class="col-md-3">
+                <label for="fechaInicio" class="form-label fw-bold">Fecha Inicio</label>
+                <input type="date" name="fechaInicio" id="fechaInicio" value="@fechaInicio" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label for="fechaFin" class="form-label fw-bold">Fecha Fin</label>
+                <input type="date" name="fechaFin" id="fechaFin" value="@fechaFin" class="form-control" />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                <a asp-action="OrdenesDespacho" class="btn btn-outline-secondary w-100">Limpiar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th class="text-center">@Html.DisplayNameFor(m => m.id_orden)</th>
+                    <th>@Html.DisplayNameFor(m => m.placa_vehiculo)</th>
+                    <th>@Html.DisplayNameFor(m => m.mecanico_responsable)</th>
+                    <th>@Html.DisplayNameFor(m => m.observacion)</th>
+                    <th>@Html.DisplayNameFor(m => m.fecha_despacho)</th>
+                    <th>@Html.DisplayNameFor(m => m.usuario_registro)</th>
+                    <th class="text-end">@Html.DisplayNameFor(m => m.total)</th>
+                    <th class="text-center">Detalle</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">No se encontraron órdenes con los filtros seleccionados.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-center fw-bold">#@item.id_orden</td>
+                            <td><span class="badge bg-secondary">@item.placa_vehiculo</span></td>
+                            <td>@item.mecanico_responsable</td>
+                            <td>@item.observacion</td>
+                            <td>@item.fecha_despacho.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@item.usuario_registro</td>
+                            <td class="text-end fw-bold">S/ @item.total.ToString("N2")</td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-info btn-sm text-white btn-detalle" data-id="@item.id_orden">
+                                    Ver Repuestos
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-light d-flex justify-content-between align-items-center">
+        <span class="text-muted small">Mostrando página @pageActual de @totalPaginas (@totalRegistros registros en total)</span>
+        <nav>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(pageActual <= 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="OrdenesDespacho"
+                       asp-route-page="@(pageActual - 1)"
+                       asp-route-placa="@placa"
+                       asp-route-fechaInicio="@fechaInicio"
+                       asp-route-fechaFin="@fechaFin">Anterior</a>
+                </li>
+                @for (int i = 1; i <= totalPaginas; i++)
+                {
+                    <li class="page-item @(i == pageActual ? "active" : "")">
+                        <a class="page-link" asp-action="OrdenesDespacho"
+                           asp-route-page="@i"
+                           asp-route-placa="@placa"
+                           asp-route-fechaInicio="@fechaInicio"
+                           asp-route-fechaFin="@fechaFin">@i</a>
+                    </li>
+                }
+                <li class="page-item @(pageActual >= totalPaginas ? "disabled" : "")">
+                    <a class="page-link" asp-action="OrdenesDespacho"
+                       asp-route-page="@(pageActual + 1)"
+                       asp-route-placa="@placa"
+                       asp-route-fechaInicio="@fechaInicio"
+                       asp-route-fechaFin="@fechaFin">Siguiente</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<div class="modal fade" id="modalDetalleOrden" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title" id="tituloModalOrden">Detalle de Orden</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Código</th>
+                                <th>Repuesto</th>
+                                <th>Marca</th>
+                                <th class="text-center">Cantidad</th>
+                                <th class="text-end">Precio Unit.</th>
+                                <th class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyModalDetalle"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $(".btn-detalle").on("click", function () {
+                var idOrden = $(this).data("id");
+                $("#tituloModalOrden").text("Detalle de Orden de Despacho #" + idOrden);
+                $("#tbodyModalDetalle").html('<tr><td colspan="6" class="text-center py-3">Cargando detalle...</td></tr>');
+
+                var modal = new bootstrap.Modal(document.getElementById("modalDetalleOrden"));
+                modal.show();
+
+                $.ajax({
+                    url: '@Url.Action("ObtenerDetalleOrden", "Reportes")',
+                    type: 'GET',
+                    dataType: 'json',
+                    data: { id: idOrden },
+                    success: function (res) {
+                        var tbody = $("#tbodyModalDetalle");
+                        tbody.empty();
+
+                        if (res.ok && res.items.length > 0) {
+                            $.each(res.items, function (i, item) {
+                                var fila = '<tr>' +
+                                    '<td class="fw-bold">' + item.codigo_repuesto + '</td>' +
+                                    '<td>' + item.repuesto + '</td>' +
+                                    '<td>' + item.marca + '</td>' +
+                                    '<td class="text-center">' + item.cantidad + '</td>' +
+                                    '<td class="text-end">S/ ' + parseFloat(item.precio_unitario).toFixed(2) + '</td>' +
+                                    '<td class="text-end fw-bold">S/ ' + parseFloat(item.subtotal).toFixed(2) + '</td>' +
+                                    '</tr>';
+                                tbody.append(fila);
+                            });
+                        } else {
+                            tbody.html('<tr><td colspan="6" class="text-center text-muted py-3">No hay ítems registrados para esta orden.</td></tr>');
+                        }
+                    },
+                    error: function () {
+                        $("#tbodyModalDetalle").html('<tr><td colspan="6" class="text-center text-danger py-3">Error al obtener el detalle.</td></tr>');
+                    }
+                });
+            });
+        });
+    </script>
+}
