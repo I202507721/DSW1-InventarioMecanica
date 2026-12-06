@@ -1,0 +1,268 @@
+﻿@model List<DSW1_InventarioMecanica_MVC.Models.DetalleDespachoItem>
+@using DSW1_InventarioMecanica_MVC.Models
+
+@{
+    ViewData["Title"] = "Despacho de Repuestos";
+    List<RepuestoListado> repuestos = ViewBag.Repuestos ?? new List<RepuestoListado>();
+    decimal totalInicial = Model.Sum(x => x.subtotal);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Despacho de Repuestos a Taller</h2>
+    <span class="badge bg-secondary fs-6">Proceso Transaccional</span>
+</div>
+
+<div id="alertaProceso" class="alert d-none" role="alert"></div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">1. Datos de la Orden de Trabajo</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="txtPlaca" class="form-label fw-bold">Placa del Vehículo</label>
+                    <input type="text" id="txtPlaca" class="form-control text-uppercase" maxlength="10" placeholder="Ej: ABC-123" />
+                </div>
+                <div class="mb-3">
+                    <label for="txtMecanico" class="form-label fw-bold">Mecánico Responsable</label>
+                    <input type="text" id="txtMecanico" class="form-control" maxlength="80" placeholder="Nombre del mecánico" />
+                </div>
+                <div class="mb-0">
+                    <label for="txtObservacion" class="form-label fw-bold">Observación / Trabajo</label>
+                    <textarea id="txtObservacion" class="form-control" rows="2" maxlength="150" placeholder="Detalle breve de la reparación"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">2. Agregar Repuesto al Despacho</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="cboRepuesto" class="form-label fw-bold">Repuesto Disponible</label>
+                    <select id="cboRepuesto" class="form-select">
+                        <option value="0" data-stock="0" data-precio="0.00">-- Seleccione un repuesto --</option>
+                        @foreach (var r in repuestos)
+                        {
+                            <option value="@r.id_repuesto" data-stock="@r.stock_actual" data-precio="@r.precio_unitario.ToString("0.00")">
+                                @r.codigo_repuesto - @r.nombre (@r.marca)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label text-muted small mb-1">Stock Disponible</label>
+                        <input type="text" id="txtStockDisp" class="form-control bg-light fw-bold" value="0" readonly />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label text-muted small mb-1">Precio Unitario (S/)</label>
+                        <input type="text" id="txtPrecioUnit" class="form-control bg-light fw-bold" value="0.00" readonly />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="txtCantidad" class="form-label fw-bold">Cantidad a Despachar</label>
+                    <input type="number" id="txtCantidad" class="form-control" min="1" value="1" />
+                </div>
+
+                <div class="d-grid">
+                    <button type="button" id="btnAgregar" class="btn btn-primary">+ Agregar al Carrito</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">3. Detalle de Repuestos a Despachar</h5>
+                <button type="button" id="btnVaciar" class="btn btn-outline-light btn-sm">Vaciar Lista</button>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Código</th>
+                                <th>Repuesto</th>
+                                <th class="text-center">Cant.</th>
+                                <th class="text-end">Precio</th>
+                                <th class="text-end">Subtotal</th>
+                                <th class="text-center">Quitar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyCarrito">
+                            @if (Model.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">No hay repuestos agregados al despacho.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td class="fw-bold">@item.codigo_repuesto</td>
+                                        <td>@item.nombre (@item.marca)</td>
+                                        <td class="text-center">@item.cantidad</td>
+                                        <td class="text-end">S/ @item.precio_unitario.ToString("N2")</td>
+                                        <td class="text-end fw-bold">S/ @item.subtotal.ToString("N2")</td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-danger btn-sm btn-quitar" data-id="@item.id_repuesto">X</button>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fs-5 fw-bold">Total Valorizado:</span>
+                    <span class="fs-4 fw-bold text-success" id="lblTotal">S/ @totalInicial.ToString("N2")</span>
+                </div>
+                <div class="d-grid">
+                    <button type="button" id="btnConfirmar" class="btn btn-success btn-lg">Confirmar Despacho y Descontar Stock</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function mostrarAlerta(tipo, texto) {
+            var alerta = $("#alertaProceso");
+            alerta.removeClass("d-none alert-success alert-danger alert-warning").addClass("alert-" + tipo);
+            alerta.text(texto);
+        }
+
+        function renderizarCarrito(items, total) {
+            var tbody = $("#tbodyCarrito");
+            tbody.empty();
+
+            if (!items || items.length === 0) {
+                tbody.append('<tr><td colspan="6" class="text-center text-muted py-4">No hay repuestos agregados al despacho.</td></tr>');
+                $("#lblTotal").text("S/ 0.00");
+                return;
+            }
+
+            $.each(items, function (i, item) {
+                var fila = '<tr>' +
+                    '<td class="fw-bold">' + item.codigo_repuesto + '</td>' +
+                    '<td>' + item.nombre + ' (' + item.marca + ')</td>' +
+                    '<td class="text-center">' + item.cantidad + '</td>' +
+                    '<td class="text-end">S/ ' + parseFloat(item.precio_unitario).toFixed(2) + '</td>' +
+                    '<td class="text-end fw-bold">S/ ' + parseFloat(item.subtotal).toFixed(2) + '</td>' +
+                    '<td class="text-center"><button type="button" class="btn btn-danger btn-sm btn-quitar" data-id="' + item.id_repuesto + '">X</button></td>' +
+                    '</tr>';
+                tbody.append(fila);
+            });
+
+            $("#lblTotal").text("S/ " + parseFloat(total).toFixed(2));
+        }
+
+        $(document).ready(function () {
+            $("#cboRepuesto").on("change", function () {
+                var opcion = $(this).find("option:selected");
+                $("#txtStockDisp").val(opcion.data("stock"));
+                $("#txtPrecioUnit").val(opcion.data("precio"));
+                $("#txtCantidad").val(1);
+            });
+
+            $("#btnAgregar").on("click", function () {
+                var idRepuesto = parseInt($("#cboRepuesto").val());
+                var cantidad = parseInt($("#txtCantidad").val());
+
+                $.ajax({
+                    url: '@Url.Action("AgregarItem", "Despachos")',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: { id_repuesto: idRepuesto, cantidad: cantidad },
+                    success: function (res) {
+                        if (res.ok) {
+                            renderizarCarrito(res.items, res.total);
+                            $("#alertaProceso").addClass("d-none");
+                        } else {
+                            mostrarAlerta("warning", res.mensaje);
+                        }
+                    },
+                    error: function () {
+                        mostrarAlerta("danger", "Error al comunicarse con el servidor.");
+                    }
+                });
+            });
+
+            $(document).on("click", ".btn-quitar", function () {
+                var idRepuesto = $(this).data("id");
+
+                $.ajax({
+                    url: '@Url.Action("QuitarItem", "Despachos")',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: { id_repuesto: idRepuesto },
+                    success: function (res) {
+                        if (res.ok) {
+                            renderizarCarrito(res.items, res.total);
+                        }
+                    }
+                });
+            });
+
+            $("#btnVaciar").on("click", function () {
+                $.ajax({
+                    url: '@Url.Action("LimpiarCarrito", "Despachos")',
+                    type: 'POST',
+                    dataType: 'json',
+                    success: function (res) {
+                        if (res.ok) {
+                            renderizarCarrito([], 0);
+                            $("#alertaProceso").addClass("d-none");
+                        }
+                    }
+                });
+            });
+
+            $("#btnConfirmar").on("click", function () {
+                var placa = $("#txtPlaca").val();
+                var mecanico = $("#txtMecanico").val();
+                var observacion = $("#txtObservacion").val();
+
+                $.ajax({
+                    url: '@Url.Action("ConfirmarDespacho", "Despachos")',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: {
+                        placa_vehiculo: placa,
+                        mecanico_responsable: mecanico,
+                        observacion: observacion
+                    },
+                    success: function (res) {
+                        if (res.ok) {
+                            mostrarAlerta("success", res.mensaje);
+                            renderizarCarrito([], 0);
+                            $("#txtPlaca").val("");
+                            $("#txtMecanico").val("");
+                            $("#txtObservacion").val("");
+                            setTimeout(function () {
+                                location.reload();
+                            }, 1500);
+                        } else {
+                            mostrarAlerta("danger", res.mensaje);
+                        }
+                    },
+                    error: function () {
+                        mostrarAlerta("danger", "No se pudo registrar la orden de despacho.");
+                    }
+                });
+            });
+        });
+    </script>
+}
