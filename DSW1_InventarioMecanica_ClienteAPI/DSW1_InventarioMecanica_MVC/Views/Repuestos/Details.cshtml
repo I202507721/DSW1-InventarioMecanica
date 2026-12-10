@@ -6,40 +6,48 @@
 
 <div class="row justify-content-center">
     <div class="col-md-6">
-        <div class="card shadow-sm">
-            <div class="card-header bg-info text-white">
-                <h4 class="mb-0">Detalle del Repuesto</h4>
+        <div class="card card-sistema">
+            <div class="card-header bg-info text-white py-3">
+                <h5 class="mb-0"><i class="bi bi-info-circle-fill me-2"></i>Ficha del Repuesto</h5>
             </div>
-            <div class="card-body">
+            <div class="card-body p-4">
                 <dl class="row mb-0">
-                    <dt class="col-sm-4">Código</dt>
-                    <dd class="col-sm-8 fw-bold">@Model.codigo_repuesto</dd>
+                    <dt class="col-sm-4 text-muted">Código</dt>
+                    <dd class="col-sm-8 fw-bold text-primary">@Model.codigo_repuesto</dd>
 
-                    <dt class="col-sm-4">Nombre</dt>
-                    <dd class="col-sm-8">@Model.nombre</dd>
+                    <dt class="col-sm-4 text-muted">Nombre</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.nombre</dd>
 
-                    <dt class="col-sm-4">Marca</dt>
+                    <dt class="col-sm-4 text-muted">Marca</dt>
                     <dd class="col-sm-8">@Model.marca</dd>
 
-                    <dt class="col-sm-4">Categoría</dt>
+                    <dt class="col-sm-4 text-muted">Categoría</dt>
                     <dd class="col-sm-8">@Model.nombre_categoria</dd>
 
-                    <dt class="col-sm-4">Proveedor</dt>
+                    <dt class="col-sm-4 text-muted">Proveedor</dt>
                     <dd class="col-sm-8">@Model.razon_social</dd>
 
-                    <dt class="col-sm-4">Precio Unitario</dt>
-                    <dd class="col-sm-8">S/ @Model.precio_unitario.ToString("N2")</dd>
+                    <dt class="col-sm-4 text-muted">Precio Unitario</dt>
+                    <dd class="col-sm-8 fw-bold">S/ @Model.precio_unitario.ToString("N2")</dd>
 
-                    <dt class="col-sm-4">Stock Actual</dt>
-                    <dd class="col-sm-8">@Model.stock_actual unidades</dd>
+                    <dt class="col-sm-4 text-muted">Stock Actual</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge @(Model.stock_actual <= Model.stock_minimo ? "bg-danger" : "bg-success")">
+                            @Model.stock_actual unidades
+                        </span>
+                    </dd>
 
-                    <dt class="col-sm-4">Stock Mínimo</dt>
+                    <dt class="col-sm-4 text-muted">Stock Mínimo</dt>
                     <dd class="col-sm-8">@Model.stock_minimo unidades</dd>
                 </dl>
             </div>
-            <div class="card-footer d-flex justify-content-between">
-                <a asp-action="Index" class="btn btn-secondary">Volver</a>
-                <a asp-action="Edit" asp-route-id="@Model.id_repuesto" class="btn btn-warning">Editar</a>
+            <div class="card-footer bg-white d-flex justify-content-between py-3">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Volver
+                </a>
+                <a asp-action="Edit" asp-route-id="@Model.id_repuesto" class="btn btn-warning fw-semibold">
+                    <i class="bi bi-pencil-square me-1"></i>Editar
+                </a>
             </div>
         </div>
     </div>

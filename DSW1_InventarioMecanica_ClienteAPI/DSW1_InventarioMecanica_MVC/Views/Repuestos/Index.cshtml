@@ -4,38 +4,33 @@
     ViewData["Title"] = "Mantenimiento de Repuestos";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Catálogo de Repuestos</h2>
-    <a asp-action="Create" class="btn btn-primary">+ Nuevo Repuesto</a>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h2 class="fw-bold mb-0"><i class="bi bi-box-seam-fill text-primary me-2"></i>Catálogo de Repuestos</h2>
+        <small class="text-muted">Administración de existencias, precios y stock mínimo</small>
+    </div>
+    <a asp-action="Create" class="btn btn-primary fw-semibold">
+        <i class="bi bi-plus-lg me-1"></i>Nuevo Repuesto
+    </a>
 </div>
 
-@if (TempData["Mensaje"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @TempData["Mensaje"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
-
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @TempData["Error"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
-
-<div class="card shadow-sm">
-    <div class="card-header bg-light">
-        <div class="row">
+<div class="card card-sistema">
+    <div class="card-header bg-white py-3">
+        <div class="row align-items-center">
             <div class="col-md-5">
-                <input type="text" id="txtBuscarRepuesto" class="form-control" placeholder="Filtrar por código, nombre, marca o categoría..." />
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="txtBuscarRepuesto" class="form-control" placeholder="Filtrar por código, nombre, marca o categoría..." />
+                </div>
+            </div>
+            <div class="col-md-7 text-md-end mt-2 mt-md-0">
+                <span class="text-muted small">Total registrados: <strong>@Model.Count()</strong> repuestos</span>
             </div>
         </div>
     </div>
     <div class="table-responsive">
-        <table class="table table-hover table-bordered align-middle mb-0" id="tablaRepuestos">
-            <thead class="table-dark">
+        <table class="table table-hover align-middle mb-0" id="tablaRepuestos">
+            <thead class="thead-taller">
                 <tr>
                     <th>@Html.DisplayNameFor(model => model.codigo_repuesto)</th>
                     <th>@Html.DisplayNameFor(model => model.nombre)</th>
@@ -52,27 +47,33 @@
                 @foreach (var item in Model)
                 {
                     <tr>
-                        <td class="fw-bold">@item.codigo_repuesto</td>
-                        <td>@item.nombre</td>
+                        <td class="fw-bold text-primary">@item.codigo_repuesto</td>
+                        <td class="fw-semibold">@item.nombre</td>
                         <td>@item.marca</td>
-                        <td>@item.nombre_categoria</td>
-                        <td>@item.razon_social</td>
-                        <td class="text-end">S/ @item.precio_unitario.ToString("N2")</td>
+                        <td><span class="badge bg-secondary bg-opacity-10 text-dark border">@item.nombre_categoria</span></td>
+                        <td class="small text-muted">@item.razon_social</td>
+                        <td class="text-end fw-semibold">S/ @item.precio_unitario.ToString("N2")</td>
                         <td class="text-center">
                             @if (item.stock_actual <= item.stock_minimo)
                             {
-                                <span class="badge bg-danger">@item.stock_actual</span>
+                                <span class="badge bg-danger"><i class="bi bi-exclamation-circle me-1"></i>@item.stock_actual</span>
                             }
                             else
                             {
                                 <span class="badge bg-success">@item.stock_actual</span>
                             }
                         </td>
-                        <td class="text-center">@item.stock_minimo</td>
+                        <td class="text-center text-muted">@item.stock_minimo</td>
                         <td class="text-center text-nowrap">
-                            <a asp-action="Edit" asp-route-id="@item.id_repuesto" class="btn btn-warning btn-sm">Editar</a>
-                            <a asp-action="Details" asp-route-id="@item.id_repuesto" class="btn btn-info btn-sm text-white">Detalle</a>
-                            <a asp-action="Delete" asp-route-id="@item.id_repuesto" class="btn btn-danger btn-sm">Eliminar</a>
+                            <a asp-action="Edit" asp-route-id="@item.id_repuesto" class="btn btn-outline-warning btn-sm" title="Editar">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                            <a asp-action="Details" asp-route-id="@item.id_repuesto" class="btn btn-outline-info btn-sm" title="Detalle">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.id_repuesto" class="btn btn-outline-danger btn-sm" title="Eliminar">
+                                <i class="bi bi-trash"></i>
+                            </a>
                         </td>
                     </tr>
                 }

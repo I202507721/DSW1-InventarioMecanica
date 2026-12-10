@@ -11,41 +11,44 @@
     string fechaFin = ViewBag.FechaFin;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Reporte de Órdenes de Despacho</h2>
-    <span class="badge bg-primary fs-6">Total Filtrado: S/ @totalMonto.ToString("N2")</span>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h2 class="fw-bold mb-0"><i class="bi bi-clipboard-data-fill text-primary me-2"></i>Reporte de Órdenes de Despacho</h2>
+        <small class="text-muted">Historial de salidas de almacén por vehículo y fecha</small>
+    </div>
+    <span class="badge bg-primary fs-6 px-3 py-2">Total Filtrado: S/ @totalMonto.ToString("N2")</span>
 </div>
 
-<div class="card shadow-sm mb-4">
-    <div class="card-header bg-dark text-white">
-        <h6 class="mb-0">Filtros de Búsqueda</h6>
+<div class="card card-sistema mb-4">
+    <div class="card-header bg-dark text-white py-2">
+        <small class="fw-bold"><i class="bi bi-funnel-fill text-warning me-1"></i>Filtros de Búsqueda</small>
     </div>
     <div class="card-body">
         <form asp-action="OrdenesDespacho" method="get" class="row g-3 align-items-end">
             <div class="col-md-3">
-                <label for="placa" class="form-label fw-bold">Placa Vehículo</label>
+                <label for="placa" class="form-label fw-semibold">Placa Vehículo</label>
                 <input type="text" name="placa" id="placa" value="@placa" class="form-control text-uppercase" placeholder="Ej: ABC-123" />
             </div>
             <div class="col-md-3">
-                <label for="fechaInicio" class="form-label fw-bold">Fecha Inicio</label>
+                <label for="fechaInicio" class="form-label fw-semibold">Fecha Inicio</label>
                 <input type="date" name="fechaInicio" id="fechaInicio" value="@fechaInicio" class="form-control" />
             </div>
             <div class="col-md-3">
-                <label for="fechaFin" class="form-label fw-bold">Fecha Fin</label>
+                <label for="fechaFin" class="form-label fw-semibold">Fecha Fin</label>
                 <input type="date" name="fechaFin" id="fechaFin" value="@fechaFin" class="form-control" />
             </div>
             <div class="col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Filtrar</button>
                 <a asp-action="OrdenesDespacho" class="btn btn-outline-secondary w-100">Limpiar</a>
             </div>
         </form>
     </div>
 </div>
 
-<div class="card shadow-sm">
+<div class="card card-sistema">
     <div class="table-responsive">
-        <table class="table table-hover table-bordered align-middle mb-0">
-            <thead class="table-dark">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="thead-taller">
                 <tr>
                     <th class="text-center">@Html.DisplayNameFor(m => m.id_orden)</th>
                     <th>@Html.DisplayNameFor(m => m.placa_vehiculo)</th>
@@ -69,16 +72,16 @@
                     @foreach (var item in Model)
                     {
                         <tr>
-                            <td class="text-center fw-bold">#@item.id_orden</td>
-                            <td><span class="badge bg-secondary">@item.placa_vehiculo</span></td>
-                            <td>@item.mecanico_responsable</td>
-                            <td>@item.observacion</td>
-                            <td>@item.fecha_despacho.ToString("dd/MM/yyyy HH:mm")</td>
-                            <td>@item.usuario_registro</td>
-                            <td class="text-end fw-bold">S/ @item.total.ToString("N2")</td>
+                            <td class="text-center fw-bold text-primary">#@item.id_orden</td>
+                            <td><span class="badge bg-dark"><i class="bi bi-car-front me-1"></i>@item.placa_vehiculo</span></td>
+                            <td class="fw-semibold">@item.mecanico_responsable</td>
+                            <td class="small text-muted">@item.observacion</td>
+                            <td class="small">@item.fecha_despacho.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="small">@item.usuario_registro</td>
+                            <td class="text-end fw-bold text-success">S/ @item.total.ToString("N2")</td>
                             <td class="text-center">
-                                <button type="button" class="btn btn-info btn-sm text-white btn-detalle" data-id="@item.id_orden">
-                                    Ver Repuestos
+                                <button type="button" class="btn btn-outline-info btn-sm btn-detalle" data-id="@item.id_orden">
+                                    <i class="bi bi-list-ul me-1"></i>Ver Repuestos
                                 </button>
                             </td>
                         </tr>
@@ -87,8 +90,8 @@
             </tbody>
         </table>
     </div>
-    <div class="card-footer bg-light d-flex justify-content-between align-items-center">
-        <span class="text-muted small">Mostrando página @pageActual de @totalPaginas (@totalRegistros registros en total)</span>
+    <div class="card-footer bg-white d-flex justify-content-between align-items-center py-3">
+        <span class="text-muted small">Página <strong>@pageActual</strong> de <strong>@totalPaginas</strong> (@totalRegistros registros)</span>
         <nav>
             <ul class="pagination pagination-sm mb-0">
                 <li class="page-item @(pageActual <= 1 ? "disabled" : "")">
@@ -121,15 +124,15 @@
 </div>
 
 <div class="modal fade" id="modalDetalleOrden" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
             <div class="modal-header bg-dark text-white">
-                <h5 class="modal-title" id="tituloModalOrden">Detalle de Orden</h5>
+                <h5 class="modal-title" id="tituloModalOrden"><i class="bi bi-receipt me-2 text-warning"></i>Detalle de Orden</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-sm align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
                                 <th>Código</th>
@@ -144,7 +147,7 @@
                     </table>
                 </div>
             </div>
-            <div class="modal-footer">
+            <div class="modal-footer bg-light">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
             </div>
         </div>
@@ -156,8 +159,8 @@
         $(document).ready(function () {
             $(".btn-detalle").on("click", function () {
                 var idOrden = $(this).data("id");
-                $("#tituloModalOrden").text("Detalle de Orden de Despacho #" + idOrden);
-                $("#tbodyModalDetalle").html('<tr><td colspan="6" class="text-center py-3">Cargando detalle...</td></tr>');
+                $("#tituloModalOrden").html('<i class="bi bi-receipt me-2 text-warning"></i>Detalle de Orden de Despacho #' + idOrden);
+                $("#tbodyModalDetalle").html('<tr><td colspan="6" class="text-center py-4">Cargando detalle...</td></tr>');
 
                 var modal = new bootstrap.Modal(document.getElementById("modalDetalleOrden"));
                 modal.show();
@@ -174,21 +177,21 @@
                         if (res.ok && res.items.length > 0) {
                             $.each(res.items, function (i, item) {
                                 var fila = '<tr>' +
-                                    '<td class="fw-bold">' + item.codigo_repuesto + '</td>' +
+                                    '<td class="fw-bold text-primary">' + item.codigo_repuesto + '</td>' +
                                     '<td>' + item.repuesto + '</td>' +
                                     '<td>' + item.marca + '</td>' +
-                                    '<td class="text-center">' + item.cantidad + '</td>' +
+                                    '<td class="text-center fw-semibold">' + item.cantidad + '</td>' +
                                     '<td class="text-end">S/ ' + parseFloat(item.precio_unitario).toFixed(2) + '</td>' +
-                                    '<td class="text-end fw-bold">S/ ' + parseFloat(item.subtotal).toFixed(2) + '</td>' +
+                                    '<td class="text-end fw-bold text-success">S/ ' + parseFloat(item.subtotal).toFixed(2) + '</td>' +
                                     '</tr>';
                                 tbody.append(fila);
                             });
                         } else {
-                            tbody.html('<tr><td colspan="6" class="text-center text-muted py-3">No hay ítems registrados para esta orden.</td></tr>');
+                            tbody.html('<tr><td colspan="6" class="text-center text-muted py-4">No hay ítems registrados para esta orden.</td></tr>');
                         }
                     },
                     error: function () {
-                        $("#tbodyModalDetalle").html('<tr><td colspan="6" class="text-center text-danger py-3">Error al obtener el detalle.</td></tr>');
+                        $("#tbodyModalDetalle").html('<tr><td colspan="6" class="text-center text-danger py-4">Error al obtener el detalle.</td></tr>');
                     }
                 });
             });
